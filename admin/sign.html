@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Printable Sign &middot; Shiloh Connect</title>
+<link rel="icon" href="../images/shiloh-logo.jpg">
+<link rel="stylesheet" href="../css/shiloh-connect.css">
+</head>
+<body>
+  <div class="sc-page" style="max-width:760px;">
+    <div class="sc-btn-row sc-no-print" style="margin-bottom:1.5rem;">
+      <a class="sc-btn sc-secondary" href="qr-code.html" style="width:auto;">&larr; Back to QR Code</a>
+      <button class="sc-btn sc-primary" id="sc-print-btn" style="width:auto;">Print This Sign</button>
+    </div>
+
+    <div class="sc-print-sign">
+      <h1>STAY CONNECTED WITH SHILOH</h1>
+      <p class="sc-print-sub">Scan the QR Code</p>
+      <p>Receive church announcements, event information, encouragement, schedule updates, and important messages.</p>
+
+      <div class="sc-qr-box">
+        <canvas id="sc-qr-canvas"></canvas>
+      </div>
+
+      <p class="sc-print-church">Shiloh Baptist Church of Scranton</p>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../vendor/qrcode.js"></script>
+  <script src="../js/qr.js"></script>
+  <script>
+    var url = (window.SHILOH_CONNECT_CONFIG && window.SHILOH_CONNECT_CONFIG.SIGNUP_URL) || (window.location.origin + '/connect/');
+    window.shilohConnect = window.shilohConnect || {};
+    window.shilohConnect.renderQrToCanvas(document.getElementById('sc-qr-canvas'), url, { cellSize: 8, margin: 3 });
+    document.getElementById('sc-print-btn').addEventListener('click', function () { window.print(); });
+  </script>
+</body>
+</html>

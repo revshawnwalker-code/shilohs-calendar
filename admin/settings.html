@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Settings &middot; Shiloh Connect Admin</title>
+<link rel="icon" href="../images/shiloh-logo.jpg">
+<link rel="stylesheet" href="../css/shiloh-connect.css">
+</head>
+<body class="sc-admin">
+  <div class="sc-admin-shell">
+    <div id="sc-shell-mount"></div>
+
+    <main class="sc-admin-main">
+      <div id="sc-setup-container"></div>
+
+      <div id="sc-admin-app" hidden>
+        <h1>Settings</h1>
+
+        <div class="sc-card">
+          <h2 style="margin-top:0;">Church Branding</h2>
+          <div id="sc-branding-error" class="sc-banner sc-error" hidden></div>
+          <div id="sc-branding-success" class="sc-banner sc-success" hidden></div>
+
+          <div style="display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap; margin-bottom:1.25rem;">
+            <img id="sc-logo-preview" src="../images/shiloh-logo.jpg" alt="Church logo" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid var(--border);">
+            <div>
+              <label for="sc-logo-file" style="font-weight:700; display:block; margin-bottom:0.4rem;">Church Logo</label>
+              <input type="file" id="sc-logo-file" accept="image/*">
+              <div class="sc-hint" style="margin-top:0.4rem;">Uploads here update the logo shown on the sign-up page and admin dashboard.</div>
+            </div>
+          </div>
+
+          <form id="sc-branding-form">
+            <div class="sc-field">
+              <label for="sc-church-name">Church Name</label>
+              <input type="text" id="sc-church-name">
+            </div>
+            <div class="sc-field">
+              <label for="sc-pastor-name">Pastor Name</label>
+              <input type="text" id="sc-pastor-name">
+            </div>
+            <div class="sc-field">
+              <label for="sc-website-url">Church Website URL</label>
+              <input type="text" id="sc-website-url">
+              <div class="sc-hint">Used by the "Visit Shiloh Online" button on the sign-up page.</div>
+            </div>
+            <button type="submit" class="sc-btn sc-primary" style="width:auto;">Save Branding</button>
+          </form>
+        </div>
+
+        <div class="sc-card">
+          <h2 style="margin-top:0;">Shiloh Connect Sign-Up Link</h2>
+          <p class="sc-muted">This is the address the QR code points to.</p>
+          <p><code id="sc-signup-url" style="word-break:break-all;"></code></p>
+          <p class="sc-hint">To change this address, update <code>SIGNUP_URL</code> in <code>js/config.js</code> in the project and redeploy.</p>
+        </div>
+
+        <div class="sc-card">
+          <h2 style="margin-top:0;">Messaging Integrations</h2>
+          <p class="sc-muted">Connect these later to enable real sending from the Communication Center.</p>
+          <div class="sc-btn-row" style="margin-top:0.5rem;">
+            <span class="sc-badge off">Email (Resend / SendGrid / Mailchimp): Not Connected</span>
+            <span class="sc-badge off">SMS (Twilio): Not Connected</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../vendor/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>
+    (function () {
+      var errorBox = document.getElementById('sc-branding-error');
+      var successBox = document.getElementById('sc-branding-success');
+      var preview = document.getElementById('sc-logo-preview');
+
+      document.getElementById('sc-logo-file').addEventListener('change', async function (event) {
+        var file = event.target.files[0];
+        if (!file) return;
+        errorBox.hidden = true;
+        successBox.hidden = true;
+        try {
+          var url = await window.shilohConnect.data.uploadLogo(file);
+          await window.shilohConnect.data.saveChurchInfo({ logo_url: url });
+          preview.src = url;
+          successBox.textContent = 'Logo updated.';
+          successBox.hidden = false;
+        } catch (err) {
+          console.error(err);
+          errorBox.textContent = 'Could not upload logo. Make sure the "branding" storage bucket exists (see SUPABASE_SETUP.md).';
+          errorBox.hidden = false;
+        }
+      });
+
+      document.getElementById('sc-branding-form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        errorBox.hidden = true;
+        successBox.hidden = true;
+        try {
+          await window.shilohConnect.data.saveChurchInfo({
+            name: document.getElementById('sc-church-name').value.trim(),
+            pastor: document.getElementById('sc-pastor-name').value.trim(),
+            website_url: document.getElementById('sc-website-url').value.trim(),
+          });
+          successBox.textContent = 'Branding saved.';
+          successBox.hidden = false;
+        } catch (err) {
+          console.error(err);
+          errorBox.textContent = 'Could not save changes.';
+          errorBox.hidden = false;
+        }
+      });
+
+      window.shilohConnect.bootstrapAdminPage('settings', async function () {
+        document.getElementById('sc-signup-url').textContent =
+          (window.shilohConnect.config && window.shilohConnect.config.SIGNUP_URL) || '(not set in js/config.js)';
+
+        var info = await window.shilohConnect.data.getChurchInfo();
+        document.getElementById('sc-church-name').value = info.name || window.shilohConnect.config.CHURCH_NAME || '';
+        document.getElementById('sc-pastor-name').value = info.pastor || window.shilohConnect.config.PASTOR_NAME || '';
+        document.getElementById('sc-website-url').value = info.website_url || window.shilohConnect.config.WEBSITE_URL || '';
+        if (info.logo_url) preview.src = info.logo_url;
+      });
+    })();
+  </script>
+</body>
+</html>

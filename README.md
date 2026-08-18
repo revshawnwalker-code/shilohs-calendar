@@ -52,3 +52,22 @@ python generate_ics.py
 ```
 
 This regenerates `calendar.ics` from `events.yaml` so you can check it before pushing.
+
+## Shiloh Connect (digital sign-up + admin dashboard)
+
+The `connect/` and `admin/` folders are **Shiloh Connect** — a mobile-first
+digital sign-up sheet (replacing paper sign-up sheets) with a
+password-protected admin dashboard for managing contacts, groups, and a
+Communication Center for future email/text messaging.
+
+- `connect/index.html` — the public "Stay Connected With Shiloh" sign-up
+  page a QR code points to.
+- `connect/preferences.html` — self-service communication preferences /
+  unsubscribe.
+- `admin/` — the admin dashboard (contacts, groups, communication center,
+  QR code + printable sign, settings). Sign in at `admin/login.html`.
+
+It needs a one-time, free [Supabase](https://supabase.com) setup before it
+can store contacts — see **[SUPABASE_SETUP.md](SUPABASE_SETUP.md)** for the
+full walkthrough. Until that's done, both the sign-up page and admin
+dashboard show a "setup needed" notice instead of erroring.

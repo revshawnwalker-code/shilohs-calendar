@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>QR Code &middot; Shiloh Connect Admin</title>
+<link rel="icon" href="../images/shiloh-logo.jpg">
+<link rel="stylesheet" href="../css/shiloh-connect.css">
+</head>
+<body class="sc-admin">
+  <div class="sc-admin-shell">
+    <div id="sc-shell-mount"></div>
+
+    <main class="sc-admin-main">
+      <div id="sc-setup-container"></div>
+
+      <div id="sc-admin-app" hidden>
+        <h1>QR Code</h1>
+        <p class="sc-muted">Print this and place it where members, visitors, and guests can scan it to sign up.</p>
+
+        <div class="sc-qr-box">
+          <canvas id="sc-qr-canvas"></canvas>
+          <p id="sc-qr-url" class="sc-muted" style="word-break:break-all; margin-top:1rem;"></p>
+          <div class="sc-btn-row" style="justify-content:center;">
+            <button class="sc-btn sc-primary" id="sc-download-btn" style="width:auto;">Download PNG</button>
+            <button class="sc-btn sc-secondary" id="sc-print-btn" style="width:auto;">Print QR Code</button>
+            <a class="sc-btn sc-orange" href="sign.html" target="_blank" style="width:auto;">View Printable Sign</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../vendor/supabase.js"></script>
+  <script src="../vendor/qrcode.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/admin.js"></script>
+  <script src="../js/qr.js"></script>
+  <script>
+    window.shilohConnect.bootstrapAdminPage('qr', async function () {
+      var url = (window.shilohConnect.config && window.shilohConnect.config.SIGNUP_URL) || (window.location.origin + '/connect/');
+      document.getElementById('sc-qr-url').textContent = url;
+
+      var canvas = document.getElementById('sc-qr-canvas');
+      window.shilohConnect.renderQrToCanvas(canvas, url, { cellSize: 8, margin: 3 });
+
+      document.getElementById('sc-download-btn').addEventListener('click', function () {
+        canvas.toBlob(function (blob) {
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'shiloh-connect-qr-code.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      });
+
+      document.getElementById('sc-print-btn').addEventListener('click', function () {
+        window.print();
+      });
+    });
+  </script>
+</body>
+</html>

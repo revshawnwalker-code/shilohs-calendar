@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html calendar.html calendar.ics _site/
-          cp -r images _site/
+          cp -r images connect admin js css vendor _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

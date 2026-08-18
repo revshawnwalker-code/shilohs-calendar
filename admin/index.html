@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Dashboard &middot; Shiloh Connect Admin</title>
+<link rel="icon" href="../images/shiloh-logo.jpg">
+<link rel="stylesheet" href="../css/shiloh-connect.css">
+</head>
+<body class="sc-admin">
+  <div class="sc-admin-shell">
+    <div id="sc-shell-mount"></div>
+
+    <main class="sc-admin-main">
+      <div id="sc-setup-container"></div>
+
+      <div id="sc-admin-app" hidden>
+        <h1>Dashboard</h1>
+        <p class="sc-muted">An overview of everyone connected with Shiloh Baptist Church.</p>
+
+        <div class="sc-stat-grid">
+          <div class="sc-stat-card">
+            <div class="sc-stat-value" id="sc-stat-total">&ndash;</div>
+            <div class="sc-stat-label">Total Contacts</div>
+          </div>
+          <div class="sc-stat-card">
+            <div class="sc-stat-value" id="sc-stat-email">&ndash;</div>
+            <div class="sc-stat-label">Email Subscribers</div>
+          </div>
+          <div class="sc-stat-card">
+            <div class="sc-stat-value" id="sc-stat-sms">&ndash;</div>
+            <div class="sc-stat-label">Text Subscribers</div>
+          </div>
+          <div class="sc-stat-card">
+            <div class="sc-stat-value" id="sc-stat-new">&ndash;</div>
+            <div class="sc-stat-label">New This Month</div>
+          </div>
+        </div>
+
+        <div class="sc-card">
+          <h2 style="margin-top:0;">Quick Actions</h2>
+          <div class="sc-btn-row">
+            <a class="sc-btn sc-primary" href="contacts.html">View Contacts</a>
+            <a class="sc-btn sc-secondary" href="qr-code.html">Get QR Code</a>
+            <a class="sc-btn sc-secondary" href="communication.html">Communication Center</a>
+          </div>
+        </div>
+
+        <div class="sc-card">
+          <h2 style="margin-top:0;">Recently Connected</h2>
+          <div class="sc-table-wrap">
+            <table class="sc-table" id="sc-recent-table">
+              <thead>
+                <tr><th>Name</th><th>Email</th><th>Phone</th><th>Email</th><th>SMS</th><th>Date Added</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../vendor/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    window.shilohConnect.bootstrapAdminPage('dashboard', async function () {
+      var stats = await window.shilohConnect.data.getStats();
+      document.getElementById('sc-stat-total').textContent = stats.total;
+      document.getElementById('sc-stat-email').textContent = stats.emailSubs;
+      document.getElementById('sc-stat-sms').textContent = stats.smsSubs;
+      document.getElementById('sc-stat-new').textContent = stats.newThisMonth;
+
+      var contacts = await window.shilohConnect.data.listContacts({ sortBy: 'date_added', ascending: false });
+      var tbody = document.querySelector('#sc-recent-table tbody');
+      contacts.slice(0, 10).forEach(function (c) {
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + escapeHtml(c.first_name + ' ' + c.last_name) + '</td>' +
+          '<td>' + escapeHtml(c.email || '&mdash;') + '</td>' +
+          '<td>' + escapeHtml(c.phone || '&mdash;') + '</td>' +
+          '<td><span class="sc-badge ' + (c.email_opt_in ? 'on' : 'off') + '">' + (c.email_opt_in ? 'Yes' : 'No') + '</span></td>' +
+          '<td><span class="sc-badge ' + (c.sms_opt_in ? 'on' : 'off') + '">' + (c.sms_opt_in ? 'Yes' : 'No') + '</span></td>' +
+          '<td>' + new Date(c.date_added).toLocaleDateString() + '</td>';
+        tbody.appendChild(tr);
+      });
+      if (!contacts.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="sc-muted">No contacts yet. Share the QR code to get started.</td></tr>';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Sign up to stay connected with Shiloh Baptist Church of Scranton — church updates, event info, and encouragement.">
+<title>Stay Connected With Shiloh</title>
+<link rel="icon" href="../images/shiloh-logo.jpg">
+<link rel="stylesheet" href="../css/shiloh-connect.css">
+</head>
+<body>
+  <div class="sc-page">
+    <div class="sc-header">
+      <img class="sc-logo" src="../images/shiloh-logo.jpg" alt="Shiloh Baptist Church logo">
+      <h1 id="sc-title">Stay Connected With Shiloh</h1>
+      <p id="sc-intro">
+        We&rsquo;d love to stay connected with you. Sign up to receive important church
+        updates, event information, encouragement, prayer reminders, schedule changes,
+        and occasional messages from Pastor Shawn Walker.
+      </p>
+    </div>
+
+    <div id="sc-setup-container"></div>
+
+    <!-- ----------------------------------------------------------- FORM -->
+    <form id="sc-signup-form" class="sc-card" novalidate>
+      <div id="sc-form-error" class="sc-banner sc-error" hidden></div>
+
+      <div class="sc-field">
+        <label for="sc-first-name">First Name</label>
+        <input type="text" id="sc-first-name" name="firstName" autocomplete="given-name" required>
+      </div>
+
+      <div class="sc-field">
+        <label for="sc-last-name">Last Name</label>
+        <input type="text" id="sc-last-name" name="lastName" autocomplete="family-name" required>
+      </div>
+
+      <div class="sc-field">
+        <label for="sc-email">Email Address</label>
+        <input type="email" id="sc-email" name="email" autocomplete="email" inputmode="email">
+      </div>
+
+      <div class="sc-field">
+        <label for="sc-phone">Mobile Phone Number</label>
+        <input type="tel" id="sc-phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="(570) 555-1234">
+        <div class="sc-hint">Please provide an email address or a mobile phone number.</div>
+      </div>
+
+      <div class="sc-checkbox">
+        <input type="checkbox" id="sc-email-optin" name="emailOptIn">
+        <label for="sc-email-optin">I would like to receive email updates from Shiloh Baptist Church.</label>
+      </div>
+
+      <div class="sc-checkbox">
+        <input type="checkbox" id="sc-sms-optin" name="smsOptIn">
+        <label for="sc-sms-optin">
+          I agree to receive text messages from Shiloh Baptist Church.
+          <span class="sc-fineprint">Message and data rates may apply. Message frequency may vary. Reply STOP to unsubscribe.</span>
+        </label>
+      </div>
+
+      <button type="submit" id="sc-submit-btn" class="sc-btn sc-primary">Stay Connected</button>
+    </form>
+
+    <!-- ------------------------------------------------------- SUCCESS -->
+    <div id="sc-success" class="sc-card sc-center" hidden>
+      <div class="sc-success-icon" aria-hidden="true">&#10003;</div>
+      <h1>You&rsquo;re Connected!</h1>
+      <p>Thank you for connecting with Shiloh Baptist Church.</p>
+      <p>We look forward to keeping you informed, encouraged, and connected.</p>
+      <p><strong>Pastor Shawn Walker</strong></p>
+      <a id="sc-visit-online" class="sc-btn sc-orange" href="https://revshawnwalker-code.github.io/shilohs-calendar/" style="margin-top:0.5rem;">Visit Shiloh Online</a>
+    </div>
+
+    <p class="sc-footer-links">
+      <a href="privacy.html">Privacy Policy</a> &middot;
+      <a href="preferences.html">Communication Preferences</a>
+    </p>
+  </div>
+
+  <script src="../vendor/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/data.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('sc-signup-form');
+      var successView = document.getElementById('sc-success');
+      var errorBox = document.getElementById('sc-form-error');
+      var submitBtn = document.getElementById('sc-submit-btn');
+      var visitBtn = document.getElementById('sc-visit-online');
+
+      var cfg = window.shilohConnect.config || {};
+      if (cfg.WEBSITE_URL) visitBtn.href = cfg.WEBSITE_URL;
+
+      if (!window.shilohConnect.isConfigured) {
+        window.shilohConnect.renderSetupNotice(document.getElementById('sc-setup-container'));
+        form.querySelectorAll('input, button').forEach(function (el) { el.disabled = true; });
+        return;
+      }
+
+      window.shilohConnect.data.applyBrandingLogo().then(function (info) {
+        if (info.website_url) visitBtn.href = info.website_url;
+      });
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.hidden = false;
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        errorBox.hidden = true;
+
+        var firstName = document.getElementById('sc-first-name').value.trim();
+        var lastName = document.getElementById('sc-last-name').value.trim();
+        var email = document.getElementById('sc-email').value.trim();
+        var phone = document.getElementById('sc-phone').value.trim();
+        var emailOptIn = document.getElementById('sc-email-optin').checked;
+        var smsOptIn = document.getElementById('sc-sms-optin').checked;
+
+        if (!firstName || !lastName) {
+          showError('Please enter your first and last name.');
+          return;
+        }
+        if (!email && !phone) {
+          showError('Please provide an email address or a mobile phone number.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Connecting…';
+
+        try {
+          await window.shilohConnect.data.submitSignup({
+            firstName: firstName,
+            lastName: lastName,
+            email: email || null,
+            phone: phone || null,
+            emailOptIn: emailOptIn,
+            smsOptIn: smsOptIn,
+          });
+          form.hidden = true;
+          successView.hidden = false;
+          successView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) {
+          console.error(err);
+          showError('Something went wrong submitting your information. Please try again.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Stay Connected';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

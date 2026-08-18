@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Communication Center &middot; Shiloh Connect Admin</title>
+<link rel="icon" href="../images/shiloh-logo.jpg">
+<link rel="stylesheet" href="../css/shiloh-connect.css">
+</head>
+<body class="sc-admin">
+  <div class="sc-admin-shell">
+    <div id="sc-shell-mount"></div>
+
+    <main class="sc-admin-main">
+      <div id="sc-setup-container"></div>
+
+      <div id="sc-admin-app" hidden>
+        <h1>Communication Center</h1>
+        <p class="sc-muted">Compose a message now — sending will activate once an email/SMS provider is connected.</p>
+
+        <div class="sc-banner" style="background:#fff4e0; color:#7a4a06;" id="sc-integration-banner">
+          Messaging integration required before messages can be sent. You can still build and save messages as drafts below.
+        </div>
+
+        <div class="sc-card">
+          <h2 style="margin-top:0;">Compose Message</h2>
+
+          <div class="sc-field">
+            <label>Send Via</label>
+            <div class="sc-checkbox">
+              <input type="radio" name="channel" id="sc-ch-email" value="email" checked style="border-radius:50%;">
+              <label for="sc-ch-email">Send Email</label>
+            </div>
+            <div class="sc-checkbox">
+              <input type="radio" name="channel" id="sc-ch-sms" value="sms" style="border-radius:50%;">
+              <label for="sc-ch-sms">Send Text Message</label>
+            </div>
+            <div class="sc-checkbox">
+              <input type="radio" name="channel" id="sc-ch-both" value="both" style="border-radius:50%;">
+              <label for="sc-ch-both">Send Both</label>
+            </div>
+          </div>
+
+          <div class="sc-field">
+            <label for="sc-audience">Audience</label>
+            <select id="sc-audience" style="width:100%; font-size:1.1rem; padding:0.7rem;">
+              <option value="everyone">Everyone</option>
+              <option value="email_subscribers">Email Subscribers</option>
+              <option value="sms_subscribers">Text Subscribers</option>
+              <option value="custom_group">Custom Group</option>
+              <option value="specific">Specific Contacts</option>
+            </select>
+          </div>
+
+          <div class="sc-field" id="sc-group-field" hidden>
+            <label for="sc-group-select">Choose Group</label>
+            <select id="sc-group-select" style="width:100%; font-size:1.1rem; padding:0.7rem;"></select>
+          </div>
+
+          <div class="sc-field" id="sc-specific-field" hidden>
+            <label>Choose Contacts</label>
+            <div class="sc-group-chip-list" id="sc-specific-list" style="max-height:220px; overflow-y:auto; display:block;"></div>
+          </div>
+
+          <div class="sc-field" id="sc-subject-field">
+            <label for="sc-subject">Email Subject</label>
+            <input type="text" id="sc-subject" placeholder="e.g. This Sunday at Shiloh">
+          </div>
+
+          <div class="sc-field">
+            <label for="sc-body">Message</label>
+            <textarea id="sc-body" rows="6" placeholder="Write your message…"></textarea>
+          </div>
+          <div class="sc-char-counter" id="sc-char-counter">0 characters</div>
+
+          <p id="sc-recipient-count" class="sc-muted"></p>
+
+          <div class="sc-btn-row">
+            <button type="button" class="sc-btn sc-secondary" id="sc-preview-btn">Preview Message</button>
+            <button type="button" class="sc-btn sc-primary" id="sc-send-btn">Send Message</button>
+          </div>
+
+          <div id="sc-preview-box" class="sc-preview-box" hidden></div>
+          <div id="sc-send-result" class="sc-banner" hidden></div>
+        </div>
+
+        <div class="sc-card">
+          <h2 style="margin-top:0;">Recent Messages</h2>
+          <div class="sc-table-wrap">
+            <table class="sc-table">
+              <thead><tr><th>Date</th><th>Channel</th><th>Audience</th><th>Subject</th><th>Recipients</th><th>Status</th></tr></thead>
+              <tbody id="sc-messages-tbody"><tr><td colspan="6" class="sc-muted">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../vendor/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    var AUDIENCE_LABELS = {
+      everyone: 'Everyone',
+      email_subscribers: 'Email Subscribers',
+      sms_subscribers: 'Text Subscribers',
+      specific: 'Specific Contacts',
+      custom_group: 'Custom Group',
+    };
+
+    (function () {
+      var groups = [];
+      var contacts = [];
+
+      var audienceSelect = document.getElementById('sc-audience');
+      var groupField = document.getElementById('sc-group-field');
+      var groupSelect = document.getElementById('sc-group-select');
+      var specificField = document.getElementById('sc-specific-field');
+      var specificList = document.getElementById('sc-specific-list');
+      var subjectField = document.getElementById('sc-subject-field');
+      var bodyEl = document.getElementById('sc-body');
+      var charCounter = document.getElementById('sc-char-counter');
+      var recipientCountEl = document.getElementById('sc-recipient-count');
+      var previewBox = document.getElementById('sc-preview-box');
+      var sendResult = document.getElementById('sc-send-result');
+
+      function getChannel() {
+        return document.querySelector('input[name="channel"]:checked').value;
+      }
+
+      function updateVisibility() {
+        var channel = getChannel();
+        subjectField.hidden = channel === 'sms';
+
+        var audience = audienceSelect.value;
+        groupField.hidden = audience !== 'custom_group';
+        specificField.hidden = audience !== 'specific';
+
+        updateCharCounter();
+        updateRecipientCount();
+      }
+
+      function updateCharCounter() {
+        var channel = getChannel();
+        var len = bodyEl.value.length;
+        if (channel === 'email') {
+          charCounter.textContent = len + ' characters';
+          charCounter.classList.remove('over');
+          return;
+        }
+        var segments = Math.max(1, Math.ceil(len / 160));
+        charCounter.textContent = len + ' characters (' + segments + ' text message segment' + (segments === 1 ? '' : 's') + ')';
+        charCounter.classList.toggle('over', len > 160);
+      }
+
+      function getSelectedContactIds() {
+        return Array.from(specificList.querySelectorAll('input:checked')).map(function (el) { return el.value; });
+      }
+
+      async function updateRecipientCount() {
+        var audience = audienceSelect.value;
+        var groupId = groupSelect.value;
+        var contactIds = getSelectedContactIds();
+        var count = await window.shilohConnect.data.countAudience(audience, groupId, contactIds);
+        recipientCountEl.textContent = count + ' recipient' + (count === 1 ? '' : 's') + ' will receive this message.';
+      }
+
+      document.querySelectorAll('input[name="channel"]').forEach(function (el) {
+        el.addEventListener('change', updateVisibility);
+      });
+      audienceSelect.addEventListener('change', updateVisibility);
+      groupSelect.addEventListener('change', updateRecipientCount);
+      bodyEl.addEventListener('input', updateCharCounter);
+
+      document.getElementById('sc-preview-btn').addEventListener('click', function () {
+        var channel = getChannel();
+        var subject = document.getElementById('sc-subject').value.trim();
+        var body = bodyEl.value.trim();
+        var lines = [];
+        if (channel !== 'sms' && subject) lines.push('Subject: ' + subject);
+        lines.push(body || '(No message written yet.)');
+        previewBox.textContent = lines.join('\n\n');
+        previewBox.hidden = false;
+      });
+
+      document.getElementById('sc-send-btn').addEventListener('click', async function () {
+        sendResult.hidden = true;
+        var channel = getChannel();
+        var audience = audienceSelect.value;
+        var groupId = audience === 'custom_group' ? groupSelect.value : null;
+        var contactIds = audience === 'specific' ? getSelectedContactIds() : null;
+        var subject = document.getElementById('sc-subject').value.trim();
+        var body = bodyEl.value.trim();
+
+        if (!body) {
+          sendResult.className = 'sc-banner sc-error';
+          sendResult.textContent = 'Write a message before sending.';
+          sendResult.hidden = false;
+          return;
+        }
+
+        var recipientCount = await window.shilohConnect.data.countAudience(audience, groupId, contactIds);
+
+        await window.shilohConnect.data.logMessage({
+          channel: channel,
+          audienceType: audience,
+          audienceGroupId: groupId,
+          audienceContactIds: contactIds,
+          subject: subject,
+          body: body,
+          recipientCount: recipientCount,
+        });
+
+        sendResult.className = 'sc-banner';
+        sendResult.style.background = '#fff4e0';
+        sendResult.style.color = '#7a4a06';
+        sendResult.textContent = 'Messaging integration required before messages can be sent. This message was saved as a draft (' + recipientCount + ' would receive it) — connect Twilio/SendGrid/Resend/Mailchimp in Settings to enable real sending.';
+        sendResult.hidden = false;
+
+        loadRecentMessages();
+      });
+
+      async function loadRecentMessages() {
+        var messages = await window.shilohConnect.data.listMessages();
+        var tbody = document.getElementById('sc-messages-tbody');
+        if (!messages.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="sc-muted">No messages yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = messages.map(function (m) {
+          return (
+            '<tr><td>' + new Date(m.created_at).toLocaleString() + '</td>' +
+            '<td>' + escapeHtml(m.channel) + '</td>' +
+            '<td>' + escapeHtml(AUDIENCE_LABELS[m.audience_type] || m.audience_type) + '</td>' +
+            '<td>' + escapeHtml(m.subject || '—') + '</td>' +
+            '<td>' + (m.recipient_count == null ? '—' : m.recipient_count) + '</td>' +
+            '<td><span class="sc-badge off">' + escapeHtml(m.status) + '</span></td></tr>'
+          );
+        }).join('');
+      }
+
+      window.shilohConnect.bootstrapAdminPage('communication', async function () {
+        groups = await window.shilohConnect.data.listGroups();
+        groupSelect.innerHTML = groups.map(function (g) { return '<option value="' + g.id + '">' + escapeHtml(g.name) + '</option>'; }).join('');
+
+        contacts = await window.shilohConnect.data.listContacts({ sortBy: 'last_name', ascending: true });
+        specificList.innerHTML = contacts.map(function (c) {
+          return (
+            '<label style="display:flex; align-items:center; gap:0.5rem; padding:0.3rem 0;">' +
+            '<input type="checkbox" value="' + c.id + '" style="width:1.3rem;height:1.3rem;"> ' +
+            escapeHtml(c.first_name + ' ' + c.last_name) + '</label>'
+          );
+        }).join('') || '<span class="sc-muted">No contacts yet.</span>';
+        specificList.addEventListener('change', updateRecipientCount);
+
+        updateVisibility();
+        loadRecentMessages();
+      });
+    })();
+  </script>
+</body>
+</html>

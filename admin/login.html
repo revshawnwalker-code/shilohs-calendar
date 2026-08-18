@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin Sign In &middot; Shiloh Connect</title>
+<link rel="icon" href="../images/shiloh-logo.jpg">
+<link rel="stylesheet" href="../css/shiloh-connect.css">
+</head>
+<body>
+  <div class="sc-page">
+    <div class="sc-header">
+      <img class="sc-logo" src="../images/shiloh-logo.jpg" alt="Shiloh Baptist Church logo">
+      <h1>Shiloh Connect Admin</h1>
+      <p>Sign in to manage contacts, groups, and communications.</p>
+    </div>
+
+    <div id="sc-setup-container"></div>
+
+    <form id="sc-login-form" class="sc-card" novalidate>
+      <div id="sc-form-error" class="sc-banner sc-error" hidden></div>
+
+      <div class="sc-field">
+        <label for="sc-email">Admin Email</label>
+        <input type="email" id="sc-email" name="email" autocomplete="username" required>
+      </div>
+
+      <div class="sc-field">
+        <label for="sc-password">Password</label>
+        <input type="password" id="sc-password" name="password" autocomplete="current-password" required>
+      </div>
+
+      <button type="submit" id="sc-submit-btn" class="sc-btn sc-primary">Sign In</button>
+    </form>
+
+    <p class="sc-footer-links"><a href="../index.html">&larr; Back to Shiloh Baptist Church website</a></p>
+  </div>
+
+  <script src="../vendor/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/data.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('sc-login-form');
+      var errorBox = document.getElementById('sc-form-error');
+      var submitBtn = document.getElementById('sc-submit-btn');
+
+      if (!window.shilohConnect.isConfigured) {
+        window.shilohConnect.renderSetupNotice(document.getElementById('sc-setup-container'));
+        form.querySelectorAll('input, button').forEach(function (el) { el.disabled = true; });
+        return;
+      }
+
+      // Already signed in? Skip straight to the dashboard.
+      window.shilohConnect.data.getSession().then(function (session) {
+        if (session) window.location.replace('index.html');
+      });
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        errorBox.hidden = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing In…';
+
+        try {
+          await window.shilohConnect.data.signIn(
+            document.getElementById('sc-email').value.trim(),
+            document.getElementById('sc-password').value
+          );
+          window.location.href = 'index.html';
+        } catch (err) {
+          console.error(err);
+          errorBox.textContent = 'Sign-in failed. Check the email and password and try again.';
+          errorBox.hidden = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign In';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

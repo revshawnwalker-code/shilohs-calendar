@@ -1,0 +1,426 @@
+/* Shiloh Connect — shared styles for the public signup flow and the admin
+   dashboard. Mobile-first, large type, high contrast — built to be easy for
+   older adults to use on a phone. Palette matches the main church site. */
+
+:root {
+  --maroon: #5a1a1e;
+  --maroon-dark: #401113;
+  --orange: #ec8b2e;
+  --cream: #fdf8f1;
+  --text: #262019;
+  --muted: #6b6153;
+  --border: #e4d9c7;
+  --success: #1f7a3d;
+  --success-bg: #e9f7ee;
+  --danger: #b3261e;
+  --danger-bg: #fbeceb;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 19px;
+}
+
+a { color: var(--maroon); }
+
+h1, h2, h3 { color: var(--maroon); line-height: 1.25; }
+
+/* ---------------------------------------------------------------- layout */
+
+.sc-page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 3rem;
+}
+
+.sc-header {
+  text-align: center;
+  padding: 1rem 0 0.5rem;
+}
+
+.sc-header img.sc-logo {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  margin-bottom: 0.75rem;
+}
+
+.sc-header h1 {
+  font-size: 1.9rem;
+  margin: 0.25rem 0;
+}
+
+.sc-header p {
+  color: var(--muted);
+  font-size: 1.05rem;
+  margin: 0.25rem 0 0;
+}
+
+.sc-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+  box-shadow: 0 2px 10px rgba(90, 26, 30, 0.06);
+}
+
+/* ------------------------------------------------------------------ form */
+
+.sc-field { margin-bottom: 1.4rem; }
+
+.sc-field label {
+  display: block;
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+  color: var(--text);
+}
+
+.sc-field input[type="text"],
+.sc-field input[type="email"],
+.sc-field input[type="tel"],
+.sc-field input[type="password"],
+.sc-field select,
+.sc-field textarea {
+  width: 100%;
+  font-size: 1.15rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  font-family: inherit;
+}
+
+.sc-field input:focus,
+.sc-field select:focus,
+.sc-field textarea:focus {
+  outline: 3px solid var(--orange);
+  outline-offset: 1px;
+  border-color: var(--orange);
+}
+
+.sc-field .sc-hint { color: var(--muted); font-size: 0.95rem; margin-top: 0.35rem; }
+.sc-field .sc-error { color: var(--danger); font-size: 0.95rem; margin-top: 0.35rem; font-weight: 600; }
+
+.sc-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.sc-checkbox input[type="checkbox"],
+.sc-checkbox input[type="radio"] {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+  margin-top: 0.1rem;
+  accent-color: var(--maroon);
+}
+
+.sc-checkbox label { font-size: 1rem; line-height: 1.5; }
+.sc-checkbox .sc-fineprint { color: var(--muted); font-size: 0.88rem; display: block; margin-top: 0.25rem; }
+
+/* --------------------------------------------------------------- buttons */
+
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  font-size: 1.2rem;
+  font-weight: 800;
+  padding: 1.05rem 1.5rem;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.sc-btn.sc-primary { background: var(--maroon); color: #fff; }
+.sc-btn.sc-primary:hover { background: var(--maroon-dark); }
+.sc-btn.sc-primary:disabled { background: #b79a9b; cursor: not-allowed; }
+
+.sc-btn.sc-secondary { background: #fff; color: var(--maroon); border: 2px solid var(--maroon); }
+.sc-btn.sc-secondary:hover { background: var(--cream); }
+
+.sc-btn.sc-orange { background: var(--orange); color: #3a2004; }
+.sc-btn.sc-orange:hover { filter: brightness(0.95); }
+
+.sc-btn.sc-small { width: auto; font-size: 0.95rem; padding: 0.55rem 1rem; border-radius: 8px; }
+.sc-btn.sc-danger { background: var(--danger); color: #fff; }
+.sc-btn.sc-danger.sc-outline { background: #fff; color: var(--danger); border: 2px solid var(--danger); }
+
+.sc-btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+.sc-btn-row .sc-btn { width: auto; flex: 1 1 auto; }
+
+/* ---------------------------------------------------------------- alerts */
+
+.sc-banner {
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  font-weight: 600;
+}
+
+.sc-banner.sc-success { background: var(--success-bg); color: var(--success); }
+.sc-banner.sc-error { background: var(--danger-bg); color: var(--danger); }
+
+.setup-banner {
+  background: #fff4e0;
+  border: 1px solid var(--orange);
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem;
+  margin: 1.25rem 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+.setup-banner code {
+  background: rgba(0, 0, 0, 0.06);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+
+/* --------------------------------------------------------- success state */
+
+.sc-success-icon {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--success-bg);
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  margin: 0 auto 1rem;
+}
+
+.sc-center { text-align: center; }
+
+/* ------------------------------------------------------------------ misc */
+
+.sc-footer-links {
+  text-align: center;
+  margin-top: 2rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.sc-footer-links a { color: var(--muted); text-decoration: underline; }
+
+.sc-muted { color: var(--muted); }
+.sc-visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* =========================================================================
+   ADMIN DASHBOARD
+   ========================================================================= */
+
+body.sc-admin { font-size: 16px; }
+
+.sc-admin-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+.sc-admin-topbar {
+  background: var(--maroon);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.1rem;
+  flex-wrap: wrap;
+}
+
+.sc-admin-topbar img { width: 36px; height: 36px; border-radius: 50%; }
+.sc-admin-topbar .sc-brand { font-weight: 800; font-size: 1.1rem; }
+.sc-admin-topbar .sc-spacer { flex: 1; }
+.sc-admin-topbar a.sc-signout { color: #f2e9dc; font-size: 0.9rem; text-decoration: underline; }
+
+.sc-admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  background: var(--maroon-dark);
+  padding: 0.5rem 0.75rem;
+}
+
+.sc-admin-nav a {
+  color: #f2e9dc;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+}
+
+.sc-admin-nav a.active,
+.sc-admin-nav a:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
+
+.sc-admin-main {
+  flex: 1;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 1.1rem 3rem;
+}
+
+.sc-admin-main h1 { font-size: 1.6rem; margin-top: 0; }
+
+.sc-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.sc-stat-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.sc-stat-card .sc-stat-value { font-size: 2rem; font-weight: 800; color: var(--maroon); }
+.sc-stat-card .sc-stat-label { color: var(--muted); font-size: 0.9rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+
+.sc-toolbar {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 1.25rem 0;
+}
+
+.sc-toolbar input[type="search"],
+.sc-toolbar input[type="text"] {
+  flex: 1 1 220px;
+  padding: 0.65rem 0.9rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.sc-toolbar select {
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.sc-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--border); border-radius: 12px; }
+
+table.sc-table { width: 100%; border-collapse: collapse; font-size: 0.94rem; min-width: 640px; }
+table.sc-table th, table.sc-table td { text-align: left; padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.sc-table th { background: var(--cream); cursor: pointer; user-select: none; font-weight: 700; }
+table.sc-table th.sortable::after { content: " ⇅"; color: var(--muted); font-size: 0.8em; }
+table.sc-table tbody tr:hover { background: #fbf6ec; }
+
+.sc-badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+.sc-badge.on { background: var(--success-bg); color: var(--success); }
+.sc-badge.off { background: #eee; color: var(--muted); }
+.sc-badge.status-active { background: var(--success-bg); color: var(--success); }
+.sc-badge.status-unsubscribed { background: var(--danger-bg); color: var(--danger); }
+
+.sc-icon-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: var(--maroon);
+  font-weight: 700;
+  padding: 0.3rem 0.5rem;
+}
+.sc-icon-btn.danger { color: var(--danger); }
+
+.sc-modal-backdrop {
+  position: fixed; inset: 0; background: rgba(38, 32, 25, 0.5);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 2rem 1rem; overflow-y: auto; z-index: 50;
+}
+.sc-modal {
+  background: #fff; border-radius: 16px; padding: 1.5rem;
+  max-width: 480px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+}
+.sc-modal h2 { margin-top: 0; font-size: 1.3rem; }
+
+.sc-group-chip-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.sc-group-chip {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: var(--cream); border: 1px solid var(--border); border-radius: 999px;
+  padding: 0.35rem 0.75rem; font-size: 0.85rem;
+}
+
+.sc-groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.sc-group-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem; }
+.sc-group-card h3 { margin: 0 0 0.25rem; font-size: 1.05rem; }
+.sc-group-card .sc-group-count { color: var(--muted); font-size: 0.85rem; }
+
+.sc-char-counter { text-align: right; color: var(--muted); font-size: 0.85rem; margin-top: -0.9rem; margin-bottom: 1rem; }
+.sc-char-counter.over { color: var(--danger); font-weight: 700; }
+
+.sc-preview-box {
+  background: var(--cream);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+  white-space: pre-wrap;
+}
+
+.sc-qr-box {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  text-align: center;
+}
+.sc-qr-box canvas { max-width: 260px; width: 100%; height: auto; }
+
+/* ------------------------------------------------------------- print sign */
+
+@media print {
+  .sc-no-print { display: none !important; }
+  body { background: #fff; }
+}
+
+.sc-print-sign {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  border: 6px solid var(--maroon);
+  border-radius: 24px;
+}
+.sc-print-sign h1 {
+  font-size: 2.6rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.25rem;
+}
+.sc-print-sign .sc-print-sub { font-size: 1.5rem; font-weight: 700; margin: 0.5rem 0 1.5rem; }
+.sc-print-sign p { font-size: 1.15rem; color: var(--text); }
+.sc-print-sign .sc-qr-box { display: inline-block; margin: 1.5rem 0; }
+.sc-print-sign .sc-print-church { margin-top: 1.5rem; font-weight: 800; color: var(--maroon); font-size: 1.2rem; }
+
+@media (min-width: 700px) {
+  body { font-size: 20px; }
+  .sc-page { padding-top: 2.5rem; }
+}

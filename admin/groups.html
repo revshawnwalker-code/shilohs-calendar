@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Groups &middot; Shiloh Connect Admin</title>
+<link rel="icon" href="../images/shiloh-logo.jpg">
+<link rel="stylesheet" href="../css/shiloh-connect.css">
+</head>
+<body class="sc-admin">
+  <div class="sc-admin-shell">
+    <div id="sc-shell-mount"></div>
+
+    <main class="sc-admin-main">
+      <div id="sc-setup-container"></div>
+
+      <div id="sc-admin-app" hidden>
+        <h1>Groups</h1>
+        <p class="sc-muted">Organize contacts into groups. A person can belong to multiple groups.</p>
+
+        <div class="sc-card">
+          <h2 style="margin-top:0;">Create a Group</h2>
+          <form id="sc-new-group-form">
+            <div id="sc-new-group-error" class="sc-banner sc-error" hidden></div>
+            <div class="sc-field">
+              <label for="sc-g-name">Group Name</label>
+              <input type="text" id="sc-g-name" required placeholder="e.g. Deacon Board">
+            </div>
+            <div class="sc-field">
+              <label for="sc-g-desc">Description (optional)</label>
+              <input type="text" id="sc-g-desc" placeholder="What this group is for">
+            </div>
+            <button type="submit" class="sc-btn sc-primary" style="width:auto;">+ Create Group</button>
+          </form>
+        </div>
+
+        <div class="sc-groups-grid" id="sc-groups-grid"></div>
+
+        <!-- ------------------------------------------------- members panel -->
+        <div class="sc-card" id="sc-members-panel" hidden>
+          <h2 style="margin-top:0;" id="sc-members-title">Members</h2>
+          <div class="sc-table-wrap">
+            <table class="sc-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+              <tbody id="sc-members-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../vendor/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/admin.js"></script>
+  <script>
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    (function () {
+      var grid = document.getElementById('sc-groups-grid');
+      var membersPanel = document.getElementById('sc-members-panel');
+      var membersTitle = document.getElementById('sc-members-title');
+      var membersTbody = document.getElementById('sc-members-tbody');
+
+      async function loadGroups() {
+        var groups = await window.shilohConnect.data.listGroups();
+        var counts = await window.shilohConnect.data.getGroupMemberCounts();
+        grid.innerHTML = '';
+        groups.forEach(function (g) {
+          var card = document.createElement('div');
+          card.className = 'sc-group-card';
+          var count = counts[g.id] || 0;
+          card.innerHTML =
+            '<h3>' + escapeHtml(g.name) + '</h3>' +
+            '<div class="sc-group-count">' + count + ' member' + (count === 1 ? '' : 's') + '</div>' +
+            (g.description ? '<p class="sc-muted" style="font-size:0.9rem;">' + escapeHtml(g.description) + '</p>' : '') +
+            '<div class="sc-btn-row">' +
+            '<button class="sc-btn sc-secondary sc-small" data-view="' + g.id + '">View Members</button>' +
+            '<button class="sc-btn sc-danger sc-outline sc-small" data-delete="' + g.id + '">Delete</button>' +
+            '</div>';
+          grid.appendChild(card);
+        });
+
+        grid.querySelectorAll('[data-view]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            var groupId = btn.getAttribute('data-view');
+            var group = groups.find(function (g) { return g.id === groupId; });
+            var members = await window.shilohConnect.data.listGroupMembers(groupId);
+            membersTitle.textContent = (group ? group.name : 'Group') + ' — Members';
+            membersTbody.innerHTML = members.length
+              ? members.map(function (m) {
+                  return '<tr><td>' + escapeHtml(m.first_name + ' ' + m.last_name) + '</td><td>' + escapeHtml(m.email || '—') + '</td><td>' + escapeHtml(m.phone || '—') + '</td></tr>';
+                }).join('')
+              : '<tr><td colspan="3" class="sc-muted">No members yet.</td></tr>';
+            membersPanel.hidden = false;
+            membersPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+
+        grid.querySelectorAll('[data-delete]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var groupId = btn.getAttribute('data-delete');
+            var group = groups.find(function (g) { return g.id === groupId; });
+            var warning = group && group.is_default
+              ? 'This is one of the default groups. Delete it anyway?'
+              : 'Delete this group? Contacts will remain, just no longer assigned to it.';
+            if (confirm(warning)) {
+              window.shilohConnect.data.deleteGroup(groupId).then(function () {
+                membersPanel.hidden = true;
+                loadGroups();
+              });
+            }
+          });
+        });
+      }
+
+      document.getElementById('sc-new-group-form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var errorBox = document.getElementById('sc-new-group-error');
+        errorBox.hidden = true;
+        var name = document.getElementById('sc-g-name').value.trim();
+        var desc = document.getElementById('sc-g-desc').value.trim();
+        if (!name) return;
+        try {
+          await window.shilohConnect.data.createGroup(name, desc);
+          document.getElementById('sc-g-name').value = '';
+          document.getElementById('sc-g-desc').value = '';
+          loadGroups();
+        } catch (err) {
+          console.error(err);
+          errorBox.textContent = 'Could not create group — a group with that name may already exist.';
+          errorBox.hidden = false;
+        }
+      });
+
+      window.shilohConnect.bootstrapAdminPage('groups', loadGroups);
+    })();
+  </script>
+</body>
+</html>
